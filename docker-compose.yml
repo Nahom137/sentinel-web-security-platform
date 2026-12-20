@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: sentinel
+      POSTGRES_DB: sentinel
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinel"]
+      interval: 5s
+      retries: 10
+  api:
+    build: ./backend
+    environment:
+      SENTINEL_DATABASE_URL: postgresql+psycopg2://sentinel:sentinel@db:5432/sentinel
+      SENTINEL_SECRET_KEY: dev-only-not-for-production
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["8000:8000"]
+  # Intentionally vulnerable lab target (used from Milestone 4 onward). Bound to localhost only.
+  juice-shop:
+    image: bkimminich/juice-shop
+    profiles: [lab]
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  pgdata:
