@@ -15,10 +15,15 @@ class Settings(BaseSettings):
     # Safety defaults: scanning stays disabled until scope enforcement exists (Milestone 3).
     scanning_enabled: bool = False
     max_concurrent_scans: int = 2
+    access_token_minutes: int = 30
+    max_failed_logins: int = 5
+    lockout_minutes: int = 15
 
     def validate_for_runtime(self) -> None:
-        if self.environment == "production" and self.secret_key == "change-me":
-            raise RuntimeError("SENTINEL_SECRET_KEY must be set in production")
+        """Any environment other than development/test must have a strong secret."""
+        weak = self.secret_key == "change-me" or len(self.secret_key) < 32
+        if self.environment not in ("development", "test") and weak:
+            raise RuntimeError("SENTINEL_SECRET_KEY must be >= 32 chars outside development")
 
 
 @lru_cache
