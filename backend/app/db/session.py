@@ -18,7 +18,7 @@ _engine = None
 _SessionLocal = None
 
 
-def _session_factory() -> sessionmaker[Session]:
+def get_sessionmaker() -> sessionmaker[Session]:
     global _engine, _SessionLocal
     if _SessionLocal is None:
         _engine = make_engine()
@@ -27,7 +27,7 @@ def _session_factory() -> sessionmaker[Session]:
 
 
 def get_db() -> Iterator[Session]:
-    db = _session_factory()()
+    db = get_sessionmaker()()
     try:
         yield db
     finally:
