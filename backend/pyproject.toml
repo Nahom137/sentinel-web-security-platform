@@ -10,10 +10,16 @@ dependencies = [
   "alembic>=1.13",
   "psycopg2-binary>=2.9",
   "pydantic-settings>=2.2",
+  "argon2-cffi>=23.1",
+  "PyJWT>=2.7",
+  "email-validator>=2.0",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx2>=2.0", "ruff>=0.4"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -21,3 +27,4 @@ pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["alembic/versions"]
